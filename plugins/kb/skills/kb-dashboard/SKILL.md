@@ -1,6 +1,6 @@
 ---
-name: dashboard
-description: Open the local dashboard for the KB vault in the browser - today's brief, actions, the project map, knowledge, the relation graph, pages and sources. Use when the user runs /kb:dashboard or, inside a KB vault, asks to open, show or view the dashboard.
+name: kb-dashboard
+description: Open the local dashboard for the KB vault in the browser - today's brief, actions, the project map, knowledge, the relation graph, pages and sources. Use when the user runs /kb-dashboard or, inside a KB vault, asks to open, show or view the dashboard.
 ---
 
 # Dashboard
@@ -14,4 +14,4 @@ The dashboard is a small local web server bundled with the plugin (`dashboard/se
    python "<plugin root>/dashboard/server.py" --vault "<this folder>" --port <port> --open
    ```
    On Windows give both paths in Windows form. `--open` opens the browser.
-4. Reply with one line in the vault's language: the URL, and that the page reloads its data when the window gets focus. If the server stops (for example when this Claude Code session ends), `/kb:dashboard` starts it again.
+4. Reply with one line in the vault's language: the URL, and that the page reloads its data when the window gets focus. If the server stops (for example when this Claude Code session ends), `/kb-dashboard` starts it again.

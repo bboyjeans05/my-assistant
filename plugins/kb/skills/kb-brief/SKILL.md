@@ -1,6 +1,6 @@
 ---
-name: brief
-description: Write today's brief for a KB vault - top priorities, who to ask about what, what to read next, connections worth noticing, open actions. Use when the user runs /kb:brief or, inside a KB vault, asks what to do today, for today's suggestions or for a morning summary.
+name: kb-brief
+description: Write today's brief for a KB vault - top priorities, who to ask about what, what to read next, connections worth noticing, open actions. Use when the user runs /kb-brief or, inside a KB vault, asks what to do today, for today's suggestions or for a morning summary.
 ---
 
 # Brief
@@ -39,4 +39,4 @@ Skip a section that would be empty, except Top 3. Do not repeat the project map 
 
 ## 4. Reply
 
-Reply with the Top 3 only, in a few lines, and say the full brief is on the dashboard (`/kb:dashboard`).
+Reply with the Top 3 only, in a few lines, and say the full brief is on the dashboard (`/kb-dashboard`).

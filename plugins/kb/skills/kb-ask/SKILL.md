@@ -1,6 +1,6 @@
 ---
-name: ask
-description: Answer a question or give advice from the KB vault like an assistant who has read and connected everything in it, with suggestions for what to do next. Use when the user runs /kb:ask, or, while working inside a KB vault (a folder with kb/index.md), asks any question about the project, its systems, domain, people, processes, decisions or issues, asks where a piece of knowledge came from, or wants advice on a technical or leadership problem.
+name: kb-ask
+description: Answer a question or give advice from the KB vault like an assistant who has read and connected everything in it, with suggestions for what to do next. Use when the user runs /kb-ask, or, while working inside a KB vault (a folder with kb/index.md), asks any question about the project, its systems, domain, people, processes, decisions or issues, asks where a piece of knowledge came from, or wants advice on a technical or leadership problem.
 argument-hint: <question>
 ---
 

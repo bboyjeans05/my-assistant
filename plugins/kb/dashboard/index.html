@@ -285,8 +285,8 @@ function overview() {
   }).join("");
 
   app.innerHTML = topBar("overview") + `<div class="grid">
-    <div class="card c7 today"><div class="card-h"><h2>Hôm nay</h2><span class="note">${b ? (b.date === today() ? "" : "bản ngày " + fmt(b.date) + " · chạy /kb:brief để có bản mới") : ""}</span></div>
-      <div class="md" id="brief">${b ? "Đang tải..." : `<p class="empty">Chưa có bản gợi ý. Chạy /kb:brief trong folder KB vào đầu ngày.</p>`}</div></div>
+    <div class="card c7 today"><div class="card-h"><h2>Hôm nay</h2><span class="note">${b ? (b.date === today() ? "" : "bản ngày " + fmt(b.date) + " · chạy /kb-brief để có bản mới") : ""}</span></div>
+      <div class="md" id="brief">${b ? "Đang tải..." : `<p class="empty">Chưa có bản gợi ý. Chạy /kb-brief trong folder KB vào đầu ngày.</p>`}</div></div>
     <div class="card c5"><div class="card-h"><h2>Việc cần làm</h2><span class="note">${open.length} đang mở</span></div>
       ${open.length ? `<ul class="list">${open.map(actionItem).join("")}</ul>` : `<p class="empty">Không có việc nào đang mở.</p>`}</div>
     <div class="card c12"><div class="card-h"><h2>Bản đồ project</h2><span class="note">số là fact đã biết về trang đó</span></div><div class="map">${cols}</div></div>
@@ -470,7 +470,7 @@ async function load(onlyIfChanged) {
     document.title = "KB · " + kb.kb;
     route();
   } catch (e) {
-    app.innerHTML = `<p class="err" style="padding-top:40px">Không đọc được KB: ${esc(e.message)}. Kiểm tra server dashboard còn chạy không (/kb:dashboard).</p>`;
+    app.innerHTML = `<p class="err" style="padding-top:40px">Không đọc được KB: ${esc(e.message)}. Kiểm tra server dashboard còn chạy không (/kb-dashboard).</p>`;
   }
 }
 

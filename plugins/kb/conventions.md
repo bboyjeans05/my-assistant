@@ -1,6 +1,6 @@
 # KB conventions
 
-Shared rules for every `kb` skill. A vault is any local folder with `kb/index.md`; its `CLAUDE.md` holds the vault settings (KB name, language, how to read Confluence) that take precedence over the defaults here. Vaults are plain folders: no git, nothing is committed or pushed. `/kb:dashboard` shows a vault in a local web page that reads the files directly.
+Shared rules for every `kb` skill. A vault is any local folder with `kb/index.md`; its `CLAUDE.md` holds the vault settings (KB name, language, how to read Confluence) that take precedence over the defaults here. Vaults are plain folders: no git, nothing is committed or pushed. `/kb-dashboard` shows a vault in a local web page that reads the files directly.
 
 A vault is built for onboarding onto a project: knowledge gathered from meetings, documents, people and the user's own discoveries is organized into a fixed project map, linked by named relations, and turned into daily suggestions.
 
@@ -149,7 +149,7 @@ Redraw only diagram kinds Mermaid expresses well (flowchart, sequence, state, cl
 
 ## Briefs
 
-`kb/briefs/YYYY-MM-DD.md`, written by `/kb:brief`, frontmatter `type: brief` and `date`. It is a snapshot for that day and is never edited later.
+`kb/briefs/YYYY-MM-DD.md`, written by `/kb-brief`, frontmatter `type: brief` and `date`. It is a snapshot for that day and is never edited later.
 
 ## Fidelity
 
@@ -168,5 +168,5 @@ The user's words are never changed in meaning. This holds everywhere content is 
 - Write KB pages and replies in the vault's language; keep technical terms, identifiers, names and relation names in their original form.
 - Do not send vault content to external services beyond reading the sources the user points to.
 - Replies talk about the knowledge, not the plugin's machinery. Do not mention parsers, servers, ports, MCP servers, file formats, the plugin README or setup steps unless the user asks about them or something failed and the user has to act.
-- Questions to the user go through the AskUserQuestion tool: each question stands on its own, two to four options with the recommended one first, up to four questions per call (more calls when there are more). Questions with an open answer (a name, a date) still offer the likely answers as options; the user can type another. The one exception is the typed confirmation of `/kb:clean`.
+- Questions to the user go through the AskUserQuestion tool: each question stands on its own, two to four options with the recommended one first, up to four questions per call (more calls when there are more). Questions with an open answer (a name, a date) still offer the likely answers as options; the user can type another. The one exception is the typed confirmation of `/kb-clean`.
 - Do not use the em dash character anywhere; use `-`.

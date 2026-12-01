@@ -1,6 +1,6 @@
 ---
-name: check
-description: Audit a KB vault for contradictions, duplicates, misfiled pages, broken relations, unsourced facts and index drift. Use when the user runs /kb:check or, inside a KB vault, asks to check, clean up or review the health of the KB.
+name: kb-check
+description: Audit a KB vault for contradictions, duplicates, misfiled pages, broken relations, unsourced facts and index drift. Use when the user runs /kb-check or, inside a KB vault, asks to check, clean up or review the health of the KB.
 ---
 
 # KB check

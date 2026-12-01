@@ -1,6 +1,6 @@
 ---
-name: init
-description: Turn the current folder into a KB vault - ask for the KB name, create the project map layout, index, glossary, actions and the vault CLAUDE.md. Use when the user runs /kb:init or asks to set up a new knowledge base in a folder.
+name: kb-init
+description: Turn the current folder into a KB vault - ask for the KB name, create the project map layout, index, glossary, actions and the vault CLAUDE.md. Use when the user runs /kb-init or asks to set up a new knowledge base in a folder.
 ---
 
 # Init
@@ -27,9 +27,9 @@ Validate the name against `^[a-z0-9][a-z0-9-]{1,62}$` and ask again if it fails.
 
    This folder is a knowledge base vault managed by the `kb` plugin. The plugin's `conventions.md` defines the layout, file formats and rules.
 
-   - A message that states information is captured with `kb:note`.
-   - A question about the work is answered with `kb:ask`.
-   - `/kb:ingest` processes the inbox, `/kb:brief` writes today's suggestions, `/kb:check` audits the KB, `/kb:dashboard` opens the dashboard, `/kb:clean` wipes the KB.
+   - A message that states information is captured with `kb-note`.
+   - A question about the work is answered with `kb-ask`.
+   - `/kb-ingest` processes the inbox, `/kb-brief` writes today's suggestions, `/kb-check` audits the KB, `/kb-dashboard` opens the dashboard, `/kb-clean` wipes the KB.
 
    ## Vault settings
 
@@ -66,4 +66,4 @@ Validate the name against `^[a-z0-9][a-z0-9-]{1,62}$` and ask again if it fails.
 
 ## 3. Report
 
-Reply with the KB name and the next steps, in a few lines: capture anything with `/kb:note` or by just typing it, process with `/kb:ingest`, ask with `/kb:ask`, start the day with `/kb:brief` and `/kb:dashboard`.
+Reply with the KB name and the next steps, in a few lines: capture anything with `/kb-note` or by just typing it, process with `/kb-ingest`, ask with `/kb-ask`, start the day with `/kb-brief` and `/kb-dashboard`.

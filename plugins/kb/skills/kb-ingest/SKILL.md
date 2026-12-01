@@ -1,12 +1,12 @@
 ---
-name: ingest
-description: Process sources into the KB vault - everything waiting in inbox/, or one given source (note text, meeting transcript, Confluence page, file). Use when the user runs /kb:ingest, or inside a KB vault asks to process the inbox or the day's notes ("xử lý inbox", "chế biến note", "đẩy vào KB"), gives a Confluence URL or file path to learn from, or says "nạp trang này", "lưu vào KB", "ingest".
+name: kb-ingest
+description: Process sources into the KB vault - everything waiting in inbox/, or one given source (note text, meeting transcript, Confluence page, file). Use when the user runs /kb-ingest, or inside a KB vault asks to process the inbox or the day's notes ("xử lý inbox", "chế biến note", "đẩy vào KB"), gives a Confluence URL or file path to learn from, or says "nạp trang này", "lưu vào KB", "ingest".
 argument-hint: "[empty = process inbox | note text | meeting \"<title or date>\" | Confluence URL | file path]"
 ---
 
 # Ingest
 
-Before writing anything, read `conventions.md` in the plugin root (two directories above this skill's base directory) and the vault's `CLAUDE.md`. If the current folder has no `kb/index.md`, stop and suggest `/kb:init`.
+Before writing anything, read `conventions.md` in the plugin root (two directories above this skill's base directory) and the vault's `CLAUDE.md`. If the current folder has no `kb/index.md`, stop and suggest `/kb-init`.
 
 Follow the Fidelity section of the conventions throughout: sources are verbatim copies, facts keep the source's meaning exactly, nothing is dropped silently.
 

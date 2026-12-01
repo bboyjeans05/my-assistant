@@ -1,6 +1,6 @@
 ---
-name: clean
-description: Wipe the whole knowledge base of a KB vault (inbox, sources and kb pages) and reset it to the empty state of a new vault, keeping the vault settings. Use only when the user runs /kb:clean or explicitly asks to delete or reset the entire KB and start over.
+name: kb-clean
+description: Wipe the whole knowledge base of a KB vault (inbox, sources and kb pages) and reset it to the empty state of a new vault, keeping the vault settings. Use only when the user runs /kb-clean or explicitly asks to delete or reset the entire KB and start over.
 disable-model-invocation: true
 ---
 
