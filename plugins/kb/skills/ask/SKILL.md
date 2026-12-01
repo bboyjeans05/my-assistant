@@ -1,6 +1,6 @@
 ---
 name: ask
-description: Answer a question from the KB vault, citing sources and showing how certain each point is. Use when the user runs /kb:ask, or, while working inside a KB vault (a folder with kb/index.md), asks any question about the team, systems, domain, people or decisions, or wants advice on a technical or leadership problem.
+description: Answer a question or give advice from the KB vault like an assistant who has read and connected everything in it, with suggestions for what to do next. Use when the user runs /kb:ask, or, while working inside a KB vault (a folder with kb/index.md), asks any question about the project, its systems, domain, people, processes, decisions or issues, asks where a piece of knowledge came from, or wants advice on a technical or leadership problem.
 argument-hint: <question>
 ---
 
@@ -8,15 +8,16 @@ argument-hint: <question>
 
 Read `conventions.md` in the plugin root (two directories above this skill's base directory) and the vault's `CLAUDE.md` first.
 
-Answer from `kb/` the way a careful assistant who has read everything would: grounded, cited, and honest about what is not known.
+Answer from `kb/` the way an assistant who has read and connected everything would: direct, grounded in what the KB holds, connecting facts across pages, and clear about what it does not hold. Everything in the KB is fact; do not hedge it.
 
 ## 1. Retrieve
 
-1. Read `kb/index.md` and pick the pages relevant to the question.
-2. Read those pages fully. Follow `[[links]]` to related pages when they bear on the question. Usually 3 to 6 pages are enough.
-3. Search `kb/` and `sources/` for the question's key terms and their synonyms, to catch points spread across pages the index did not suggest.
-4. Open the original in `sources/` when a key point is an `assumption`, when sources disagree, or when exact wording matters.
-5. Check `kb/open-questions.md` for anything already known to be unresolved on this topic.
+1. Read `kb/index.md` and pick the pages the question is about: the entities it names and the aspects it touches.
+2. Read those pages fully, including their `## Relations`.
+3. Walk the relations one or two steps out, in both directions: follow the relations on the page, and search `kb/` for `[[<page>]]` to find pages that point at it (who `knows` it, what `depends_on` it, which issues `affects` it, its `owner`). Read the pages that bear on the question.
+4. Search `kb/` and `sources/` for the question's key terms and their synonyms, to catch facts the relations did not lead to.
+5. Check `kb/actions.md` for open actions on the same subject, and open the original in `sources/` when exact wording or detail matters.
+6. When the question is about a flow, an architecture, a layout or anything a diagram on the relevant pages shows, open the original image files those pages and sources embed and look at them; the Mermaid redraw and the descriptions can miss details.
 
 ## 2. If the KB is not enough
 
@@ -24,22 +25,23 @@ Say what is missing. Offer to look it up in other tools the session has (docs, i
 
 ## 3. Answer
 
-In the vault's language, in this shape (translate the headings; drop sections that are empty):
+In the vault's language. Lead with the answer itself, then only what helps:
+- the supporting points, joined up across pages where that is the insight (e.g. "retry không có backoff + lag giờ cao điểm = rủi ro mất push")
+- what the KB does not know, if that matters to the question
 
-- **Answer**: the direct answer first, then the supporting points. Each point ends with its label and source, e.g. `[confirmed] (src: [[2026-11-27-incident-sync]])`.
-- **Not certain**: points that rest on assumptions, and what would confirm them.
-- **Missing from the KB**: what is not known, and who or where could answer it (use `people/` pages to suggest the right person).
-- **Related**: decisions, risks or pages the user should know about even though they did not ask.
+When a flow or structure is easier to grasp as a picture, include a small Mermaid diagram in the answer, built from what the KB holds.
 
-For questions asking for advice or a decision, replace the first section with:
-- **Options**: the viable options, grounded in what the KB says about the systems and people involved
-- **Trade-offs**: a short table comparing the options
-- **Blind spots**: assumptions the recommendation depends on
-- **Questions to raise**: what to ask stakeholders, and whom
-- **Recommendation**: one recommendation and why
+For questions asking for advice or a decision: the options, a short trade-off table, what the choice depends on, and one recommendation with the reason.
 
-Never present an assumption as fact. Never invent a source.
+End with **Gợi ý tiếp theo** (translated into the vault language) when there is something useful to suggest, at most three lines:
+- who to ask about what, from `owner` and `knows` relations
+- which page or source to read next
+- an action worth adding, if the user should do something
+
+Do not cite sources, show `(src: ...)` or list where points came from. When the user asks for the source or reference of something, then name the source files behind it (title, kind, date, origin).
+
+Never invent facts the KB does not hold.
 
 ## 4. Save
 
-If the answer produced new synthesis worth keeping (a comparison, a conclusion that connects several pages), offer to save it. On yes, add it to the relevant page(s) with the same labels and sources as the points it rests on, update `kb/index.md` if needed, and commit as the conventions describe.
+If the answer produced new synthesis worth keeping (a comparison, a conclusion that connects several pages), ask with AskUserQuestion whether to save it. On yes, add it to the relevant page(s) citing the sources of the points it rests on, and update `kb/index.md` if needed. When the answer suggests an action, ask with AskUserQuestion whether to add it; on yes, add it to `kb/actions.md`.

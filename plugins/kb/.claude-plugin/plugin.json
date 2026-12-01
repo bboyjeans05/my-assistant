@@ -1,5 +1,5 @@
 {
   "name": "kb",
-  "version": "0.1.0",
-  "description": "Personal knowledge base assistant: capture notes, ingest meetings, Confluence pages and files into a Markdown vault, and answer questions from it with sources and certainty labels."
+  "version": "0.8.5",
+  "description": "Onboarding knowledge base: capture notes, meetings, documents and discoveries into a project map with named relations, ask it for answers and suggestions, get a daily brief, and browse it all on a local dashboard."
 }

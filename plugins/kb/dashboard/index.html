@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KB Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen overview (today's brief on the inverse bone surface as the one focal point, actions beside it,
+   the project map as seven columns of pages, then issues and new sources); Knowledge lists pages that expand to their
+   facts; Graph pairs the relation graph with a preview panel.
+   Palette green-black-bone (dealt for a developer tool): near-black green ground, bone ink, muted sage accent;
+   the light theme is the palette's own inverse. Type: Geist + Geist Mono (full Vietnamese coverage). Radius: sharp. */
+:root{
+  --bg:#161c1a; --surface:#1f2725; --surface-2:#27312e; --line:#303b38; --line-2:#3c4845;
+  --fg:#e3e2da; --muted:#8e948d; --accent:#9fc7b8; --accent-ink:#161c1a; --accent-soft:rgba(159,199,184,.13);
+  --ok:#9fc7b8; --ok-soft:rgba(159,199,184,.14); --warn:#d9b45a; --warn-soft:rgba(217,180,90,.15); --bad:#e08a74; --bad-soft:rgba(224,138,116,.15);
+  --inv-bg:#e3e2da; --inv-ink:#161c1a; --inv-muted:#555a55; --inv-line:#c9c8bf; --inv-link:#2f5d4f; --inv-soft:rgba(22,28,26,.07);
+  --a-context:#8e948d; --a-domain:#c8a47e; --a-system:#8fb0cc; --a-person:#9fc7b8;
+  --a-process:#b9c27a; --a-decision:#d9b45a; --a-issue:#e08a74; --a-reference:#6f7570;
+  --f-display:"Geist",system-ui,sans-serif; --f-body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Consolas,monospace;
+  --r:6px; --r-s:4px; --ease:cubic-bezier(.2,.7,.2,1);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#e3e2da; --surface:#efeee8; --surface-2:#d9d8d0; --line:#c9c8bf; --line-2:#b9b8ae;
+  --fg:#161c1a; --muted:#555a55; --accent:#2f5d4f; --accent-ink:#efeee8; --accent-soft:rgba(47,93,79,.11);
+  --ok:#2f5d4f; --ok-soft:rgba(47,93,79,.12); --warn:#86660f; --warn-soft:rgba(134,102,15,.13); --bad:#a8452f; --bad-soft:rgba(168,69,47,.12);
+  --inv-bg:#161c1a; --inv-ink:#e3e2da; --inv-muted:#8e948d; --inv-line:#303b38; --inv-link:#9fc7b8; --inv-soft:rgba(227,226,218,.08);
+  --a-context:#626862; --a-domain:#8a6640; --a-system:#3f6688; --a-person:#2f6f5c;
+  --a-process:#6b7428; --a-decision:#86660f; --a-issue:#a8452f; --a-reference:#7d837c;
+  color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:14.5px/1.55 var(--f-body);-webkit-font-smoothing:antialiased;
+  padding:0 max(20px,env(safe-area-inset-right,0px)) 56px max(20px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;margin:0;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:17px;letter-spacing:-.02em}
+a{color:var(--accent);text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .22s var(--ease)}
+a:hover{background-size:100% 1px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:13px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);border-radius:var(--r-s);padding:5px 12px;cursor:pointer;
+  transition:transform .16s var(--ease),border-color .16s,background-color .16s}
+button:hover{transform:translateY(-1px);border-color:var(--accent)}
+button:active{transform:translateY(0) scale(.97)}
+input[type=search]{font:inherit;font-size:14px;padding:7px 11px;border:1px solid var(--line-2);border-radius:var(--r-s);background:var(--surface);color:var(--fg);min-width:0}
+input[type=search]::placeholder{color:var(--muted)}
+
+.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding-block:14px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.top .left{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.03em;color:var(--fg);background:none}
+.kbname{font-family:var(--f-mono);font-size:12px;color:var(--accent);background:var(--accent-soft);padding:3px 8px;border-radius:var(--r-s)}
+.tabs{display:flex;gap:2px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tabs a{font-size:13.5px;padding:4px 12px;border-radius:var(--r-s);color:var(--muted);background:none;transition:color .16s,background-color .16s}
+.tabs a:hover{color:var(--fg)}
+.tabs a[aria-current="page"]{background:var(--surface-2);color:var(--fg)}
+.top .right{display:flex;gap:14px;align-items:center;font:12px var(--f-mono);color:var(--muted)}
+.top .right button{font-family:var(--f-body)}
+
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:grid;gap:12px;align-content:start;min-width:0}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media (max-width:980px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+.card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.note{font:12px var(--f-mono);color:var(--muted)}
+.empty{font-size:13.5px;color:var(--muted);margin:0}
+
+.card.today{background:var(--inv-bg);color:var(--inv-ink);border-color:var(--inv-bg)}
+.card.today > .card-h h2{font-size:22px;letter-spacing:-.035em}
+.card.today .md h1,.card.today .md h2,.card.today .md h3{font:500 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--inv-muted);margin:18px 0 6px}
+.card.today .md > :first-child{margin-top:0}
+.card.today .md{font-size:15px}
+.card.today .note{color:var(--inv-muted)}
+.card.today a{color:var(--inv-link)}
+.card.today .md a.srcref{background:var(--inv-soft);color:var(--inv-muted)}
+.card.today .empty{color:var(--inv-muted)}
+
+.pill{display:inline-block;font:500 11px/1.6 var(--f-mono);padding:0 7px;border-radius:var(--r-s);white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-ok{background:var(--ok-soft);color:var(--ok)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:middle;flex:none}
+
+.md{font-size:14.5px;min-width:0;overflow-wrap:anywhere}
+.md h1,.md h2,.md h3{font-size:15.5px;letter-spacing:-.02em;margin:16px 0 6px}
+.md > :first-child{margin-top:0}
+.md ul,.md ol{margin:4px 0;padding-left:20px}
+.md li{margin:4px 0}
+.md li::marker{color:var(--muted)}
+.md p{margin:6px 0}
+.md img{max-width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}
+.md pre{background:var(--surface-2);padding:10px 12px;border-radius:var(--r-s);overflow-x:auto}
+.md code{font-family:var(--f-mono);font-size:.88em}
+.md .mermaid{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow-x:auto;margin:10px 0}
+.md a.srcref{font:11px/1.7 var(--f-mono);background:var(--surface-2);color:var(--muted);padding:0 6px;border-radius:var(--r-s)}
+.md a.srcref:hover{color:var(--fg)}
+.broken{color:var(--bad);text-decoration:underline dotted}
+
+ul.list{list-style:none;margin:0;padding:0;display:grid}
+ul.list li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px;font-size:14px}
+ul.list li:first-child{border-top:0;padding-top:0}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media (max-width:1100px){.map{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.col{background:var(--surface-2);border-radius:var(--r);padding:10px;display:grid;gap:7px;align-content:start;min-width:0;box-shadow:inset 0 2px 0 var(--col)}
+.col-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:500;padding:4px 2px 2px}
+.col-h b{font:500 15px var(--f-mono);color:var(--muted)}
+.col.thin .col-h b{color:var(--warn)}
+.col.none{background:transparent;box-shadow:inset 0 2px 0 var(--col),inset 0 0 0 1px var(--line)}
+.col.none .gap{font-size:12px;color:var(--bad);padding:2px}
+.item{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-s);padding:7px 9px;color:var(--fg);min-width:0;
+  transition:transform .18s var(--ease),border-color .18s}
+.item:hover{transform:translateY(-2px);border-color:var(--line-2);background:var(--surface)}
+.item .n{font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.item .n span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .s{font-size:11.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.more{font-size:12px;padding:0 2px}
+
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12.5px;padding:4px 11px}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.toolbar input{flex:1 1 240px}
+
+.rows{display:grid;gap:6px}
+details.row{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);transition:border-color .18s}
+details.row:hover{border-color:var(--line-2)}
+details.row summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px}
+details.row summary::-webkit-details-marker{display:none}
+details.row[open]{border-color:var(--line-2)}
+details.row[open] summary{border-bottom:1px solid var(--line)}
+.row .t{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap}
+.row .t b{font-size:14.5px;font-weight:500}
+.row .t .s{font-size:13px;color:var(--muted)}
+.row .k{font:12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.row .body{padding:12px 14px 14px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px}
+@media (max-width:800px){.row .body{grid-template-columns:1fr}.row .k{white-space:normal}}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.facts li{padding-left:12px;border-left:2px solid var(--line-2)}
+mark{background:var(--warn-soft);color:inherit;border-radius:2px;padding:0 1px}
+
+.rel{display:grid;gap:2px;font-size:13.5px;margin-bottom:8px}
+.rel .k{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+.graph-wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px}
+@media (max-width:900px){.graph-wrap{grid-template-columns:1fr}}
+#graph{height:calc(100vh - 180px);min-height:440px;border:1px solid var(--line);border-radius:var(--r);
+  background:radial-gradient(circle,var(--line) 1px,transparent 1.2px) 0 0/22px 22px,var(--surface)}
+.mini{height:240px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface-2)}
+.panel{max-height:calc(100vh - 180px);overflow:auto}
+
+.detail header{display:grid;gap:8px;margin-bottom:16px}
+.detail h1{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.04em}
+.err{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="muted" style="padding-top:40px">Đang tải...</p></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+const app = document.getElementById("app");
+const DAY = 86400000;
+const ASPECTS = [["context", "Bối cảnh"], ["domain", "Domain"], ["system", "Hệ thống"], ["person", "Con người"],
+  ["process", "Quy trình"], ["decision", "Quyết định"], ["issue", "Vấn đề"]];
+const ASPECT = Object.fromEntries([...ASPECTS, ["reference", "Tham khảo"]]);
+const REL = {
+  owner: ["Phụ trách bởi", "Là owner của"], depends_on: ["Phụ thuộc vào", "Được dùng bởi"],
+  part_of: ["Thuộc về", "Gồm"], affects: ["Ảnh hưởng tới", "Bị ảnh hưởng bởi"],
+  knows: ["Am hiểu", "Người am hiểu"], related: ["Liên quan", "Liên quan từ"],
+};
+const ui = { type: "all", q: "", graphTypes: new Set(ASPECTS.map(a => a[0])), selected: null };
+let kb = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const pageLink = id => kb.page[id] ? `<a href="#p=${encodeURIComponent(id)}">${esc(id)}</a>` : `<span class="broken">${esc(id)}</span>`;
+const dot = t => `<span class="dot" style="background:var(--a-${t},var(--muted))"></span>`;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const api = p => fetch(p, { cache: "no-store" }).then(r => r.json());
+
+mermaid.initialize({ startOnLoad: false, theme: matchMedia("(prefers-color-scheme: light)").matches ? "neutral" : "dark", securityLevel: "strict", fontFamily: "Geist, sans-serif" });
+
+function index(d) {
+  const page = Object.fromEntries(d.pages.map(p => [p.id, p]));
+  const source = Object.fromEntries(d.sources.map(s => [s.id, s]));
+  const relIn = {};
+  for (const p of d.pages) for (const r of p.rels) (relIn[r.to] ??= []).push({ relation: r.relation, from: p.id });
+  const usedBy = {};
+  for (const p of d.pages) for (const s of p.cites) (usedBy[s] ??= new Set()).add(p.id);
+  for (const p of d.pages) p.nrel = p.rels.length + (relIn[p.id] || []).length;
+  return { ...d, page, source, relIn, usedBy };
+}
+
+function renderMarkdown(text) {
+  const linked = text
+    .replace(/\(src:([^)]*)\)/g, (_, inner) => inner.replace(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g, (m, id) => {
+      const s = kb.source[id.trim()];
+      return s ? `<a class="srcref" href="#s=${encodeURIComponent(id.trim())}">${esc(s.title)}</a>` : "";
+    }).replace(/,\s*/g, " ").trim())
+    .replace(/\[\[([^\]|#]+)(?:[#|]([^\]]*))?\]\]/g, (_, id, alias) => {
+      id = id.trim();
+      if (kb.page[id]) return `[${alias || id}](#p=${encodeURIComponent(id)})`;
+      if (kb.source[id]) return `[${kb.source[id].title}](#s=${encodeURIComponent(id)})`;
+      return `<span class="broken">${esc(alias || id)}</span>`;
+    });
+  const html = DOMPurify.sanitize(marked.parse(linked));
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  box.querySelectorAll("pre > code.language-mermaid").forEach(code => {
+    const div = document.createElement("div");
+    div.className = "mermaid";
+    div.textContent = code.textContent;
+    code.parentElement.replaceWith(div);
+  });
+  return box.innerHTML;
+}
+
+function withoutRelations(body) {
+  const start = body.search(/^##\s+Relations\s*$/m);
+  if (start < 0) return body;
+  const rest = body.slice(start + 1);
+  const next = rest.search(/^##\s/m);
+  return body.slice(0, start) + (next < 0 ? "" : rest.slice(next));
+}
+
+async function fill(el, url, strip) {
+  try {
+    const { body, error } = await api(url);
+    if (!el.isConnected) return;
+    if (error) { el.innerHTML = `<p class="err">${esc(error)}</p>`; return; }
+    el.innerHTML = renderMarkdown(strip ? withoutRelations(body) : body);
+    await mermaid.run({ nodes: el.querySelectorAll(".mermaid") });
+  } catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+function topBar(view) {
+  const tab = (h, n, l) => `<a href="${h}"${view === n ? ' aria-current="page"' : ""}>${l}</a>`;
+  return `<div class="top"><div class="left"><a class="brand" href="#">KB Cockpit</a><span class="kbname">${esc(kb.kb)}</span>
+    <nav class="tabs">${tab("#", "overview", "Tổng quan")}${tab("#knowledge", "knowledge", "Knowledge")}${tab("#graph", "graph", "Graph")}</nav></div>
+    <div class="right"><span>${kb.pages.length} trang · ${kb.pages.reduce((n, p) => n + p.facts.length, 0)} fact · ${kb.sources.length} nguồn</span>
+    <button type="button" id="reload">Tải lại</button></div></div>`;
+}
+
+function actionItem(a) {
+  const t = today();
+  const due = a.due ? (a.due < t ? `<span class="pill p-bad">quá hạn ${fmt(a.due)}</span>`
+    : a.due === t ? `<span class="pill p-warn">hôm nay</span>` : `<span class="pill">hạn ${fmt(a.due)}</span>`) : "";
+  return `<li><span>${esc(a.text)}</span><span class="meta">${due}${a.page ? pageLink(a.page) : ""}</span></li>`;
+}
+
+function stateIssue(p) {
+  if (p.type !== "issue") return "";
+  if (p.status === "resolved") return `<span class="pill p-ok">đã xử lý</span>`;
+  return `<span class="pill ${p.severity === "high" ? "p-bad" : "p-warn"}">${esc(p.severity || "mở")}</span>`;
+}
+
+function overview() {
+  const b = kb.briefs[0];
+  const open = kb.actions.filter(a => !a.done).sort((x, y) => (x.due || "9999").localeCompare(y.due || "9999"));
+  const issues = kb.pages.filter(p => p.type === "issue" && p.status !== "resolved")
+    .sort((x, y) => ["high", "medium", "low"].indexOf(x.severity) - ["high", "medium", "low"].indexOf(y.severity));
+  const recent = [...kb.sources].sort((x, y) => (y.ingested || y.date || "").localeCompare(x.ingested || x.date || "")).slice(0, 6);
+
+  const cols = ASPECTS.map(([t, label]) => {
+    const pages = kb.pages.filter(p => p.type === t).sort((x, y) => y.facts.length - x.facts.length);
+    const cls = pages.length === 0 ? "none" : pages.length < 2 ? "thin" : "";
+    const items = pages.slice(0, 6).map(p => `<a class="item" href="#p=${encodeURIComponent(p.id)}">
+        <span class="n"><span>${esc(p.id)}</span>${stateIssue(p) || `<span class="pill num">${p.facts.length}</span>`}</span>
+        <span class="s">${esc(p.summary)}</span></a>`).join("");
+    const more = pages.length > 6 ? `<a class="more" href="#knowledge" data-type="${t}">+${pages.length - 6} trang khác</a>` : "";
+    return `<div class="col ${cls}" style="--col:var(--a-${t})"><div class="col-h"><span>${label}</span><b class="num">${pages.length}</b></div>
+      ${items || `<span class="gap">Chưa biết gì về phần này</span>`}${more}</div>`;
+  }).join("");
+
+  app.innerHTML = topBar("overview") + `<div class="grid">
+    <div class="card c7 today"><div class="card-h"><h2>Hôm nay</h2><span class="note">${b ? (b.date === today() ? "" : "bản ngày " + fmt(b.date) + " · chạy /kb:brief để có bản mới") : ""}</span></div>
+      <div class="md" id="brief">${b ? "Đang tải..." : `<p class="empty">Chưa có bản gợi ý. Chạy /kb:brief trong folder KB vào đầu ngày.</p>`}</div></div>
+    <div class="card c5"><div class="card-h"><h2>Việc cần làm</h2><span class="note">${open.length} đang mở</span></div>
+      ${open.length ? `<ul class="list">${open.map(actionItem).join("")}</ul>` : `<p class="empty">Không có việc nào đang mở.</p>`}</div>
+    <div class="card c12"><div class="card-h"><h2>Bản đồ project</h2><span class="note">số là fact đã biết về trang đó</span></div><div class="map">${cols}</div></div>
+    <div class="card c6"><h2>Vấn đề đang mở</h2>
+      ${issues.length ? `<ul class="list">${issues.map(p => `<li><span>${pageLink(p.id)} ${stateIssue(p)}</span><span class="muted" style="font-size:12.5px">${esc(p.summary)}</span>
+        <span class="meta">${p.rels.filter(r => r.relation === "affects").map(r => "ảnh hưởng " + pageLink(r.to)).join(" · ")}</span></li>`).join("")}</ul>`
+        : `<p class="empty">Chưa ghi nhận vấn đề nào đang mở.</p>`}</div>
+    <div class="card c6"><h2>Mới học được</h2>
+      ${recent.length ? `<ul class="list">${recent.map(s => `<li><a href="#s=${encodeURIComponent(s.id)}">${esc(s.title)}</a>
+        <span class="meta"><span class="pill">${esc(s.kind)}</span><span>${fmt(s.ingested || s.date)}</span><span>dùng ở ${(kb.usedBy[s.id] || new Set()).size} trang</span></span></li>`).join("")}</ul>`
+        : `<p class="empty">Chưa có nguồn nào.</p>`}</div>
+  </div>`;
+  if (b) fill(document.getElementById("brief"), "/api/brief/" + b.date);
+  app.querySelectorAll("[data-type]").forEach(a => a.onclick = () => { ui.type = a.dataset.type; });
+}
+
+function highlight(text, q) {
+  const s = esc(text);
+  if (!q) return s;
+  const i = s.toLowerCase().indexOf(esc(q).toLowerCase());
+  return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + esc(q).length) + "</mark>" + s.slice(i + esc(q).length);
+}
+
+function relBlock(id) {
+  const out = {}, inn = {};
+  for (const r of kb.page[id]?.rels || []) (out[r.relation] ??= []).push(r.to);
+  for (const r of kb.relIn[id] || []) (inn[r.relation] ??= []).push(r.from);
+  const rows = [...Object.entries(out).map(([r, ids]) => [REL[r]?.[0] || r, ids]), ...Object.entries(inn).map(([r, ids]) => [REL[r]?.[1] || r, ids])];
+  return rows.length ? rows.map(([k, ids]) => `<div class="rel"><span class="k">${esc(k)}</span><span>${ids.map(pageLink).join(" · ")}</span></div>`).join("")
+    : `<p class="empty">Chưa có quan hệ nào.</p>`;
+}
+
+function knowledgeRows() {
+  const q = ui.q.trim().toLowerCase();
+  const rows = kb.pages
+    .filter(p => ui.type === "all" || p.type === ui.type)
+    .filter(p => !q || p.id.includes(q) || p.summary.toLowerCase().includes(q) || p.facts.some(f => f.text.toLowerCase().includes(q)))
+    .sort((a, b) => (b.updated || "").localeCompare(a.updated || "") || a.id.localeCompare(b.id));
+  if (!rows.length) return `<p class="empty">Không có trang nào khớp.</p>`;
+  return rows.map(p => {
+    const facts = q ? p.facts.filter(f => f.text.toLowerCase().includes(q)).concat(p.facts.filter(f => !f.text.toLowerCase().includes(q))) : p.facts;
+    return `<details class="row"${q ? " open" : ""}><summary>
+      <span class="t">${dot(p.type)}<b>${highlight(p.id, q)}</b>${stateIssue(p)}<span class="s">${highlight(p.summary, q)}</span></span>
+      <span class="k num">${esc(ASPECT[p.type] || p.type)} · ${p.facts.length} fact · ${p.nrel} quan hệ · ${fmt(p.updated)}</span></summary>
+      <div class="body"><div>${facts.length ? `<ul class="facts">${facts.map(f => `<li>${highlight(f.text.replace(/\[\[([^\]|#]+)[^\]]*\]\]/g, "$1"), q)}</li>`).join("")}</ul>` : `<p class="empty">Chưa có fact.</p>`}
+        <p style="margin:8px 0 0"><a href="#p=${encodeURIComponent(p.id)}">Mở trang</a></p></div>
+        <div>${relBlock(p.id)}</div></div></details>`;
+  }).join("");
+}
+
+function knowledge() {
+  const chips = [["all", "Tất cả"], ...ASPECTS, ["reference", "Tham khảo"]].map(([t, l]) =>
+    `<button type="button" class="chip" data-type="${t}" aria-pressed="${ui.type === t}">${l}</button>`).join("");
+  app.innerHTML = topBar("knowledge") + `<div class="card"><div class="toolbar">${chips}
+    <input type="search" id="q" placeholder="Tìm trong tên trang, tóm tắt và fact" value="${esc(ui.q)}" aria-label="Tìm kiếm"></div>
+    <div class="rows" id="rows">${knowledgeRows()}</div></div>`;
+  app.querySelectorAll("[data-type]").forEach(b => b.onclick = () => {
+    ui.type = b.dataset.type;
+    app.querySelectorAll("[data-type]").forEach(x => x.setAttribute("aria-pressed", x.dataset.type === ui.type));
+    document.getElementById("rows").innerHTML = knowledgeRows();
+  });
+  const q = document.getElementById("q");
+  q.oninput = () => { ui.q = q.value; document.getElementById("rows").innerHTML = knowledgeRows(); };
+}
+
+function graphElements(ids) {
+  const set = new Set(ids);
+  const nodes = ids.map(id => { const p = kb.page[id]; return { data: { id, label: id, color: css(`--a-${p.type}`) || css("--muted"), size: 16 + Math.min(p.facts.length, 20) * 1.4 } }; });
+  const edges = [];
+  for (const id of ids) for (const r of kb.page[id].rels) if (set.has(r.to)) edges.push({ data: { id: `${id}|${r.relation}|${r.to}`, source: id, target: r.to, label: r.relation } });
+  return [...nodes, ...edges];
+}
+
+function drawGraph(container, ids, onTap, compact) {
+  return cytoscape({
+    container, elements: graphElements(ids), minZoom: 0.3, maxZoom: compact ? 2.4 : 1.6,
+    style: [
+      { selector: "node", style: { "background-color": "data(color)", width: "data(size)", height: "data(size)", label: "data(label)", color: css("--fg"),
+        "font-size": 11, "text-valign": "bottom", "text-margin-y": 4, "font-family": "Geist, sans-serif" } },
+      { selector: "edge", style: { width: 1.4, "line-color": css("--line-2"), "target-arrow-color": css("--line-2"), "target-arrow-shape": "triangle",
+        "curve-style": "bezier", label: compact ? "" : "data(label)", "font-size": 9, "font-family": "Geist Mono, monospace", color: css("--muted"),
+        "text-rotation": "autorotate", "text-background-color": css("--surface"), "text-background-opacity": 1, "text-background-padding": 2 } },
+      { selector: ".faded", style: { opacity: 0.15 } },
+      { selector: "node:selected", style: { "border-width": 3, "border-color": css("--accent") } },
+    ],
+    layout: { name: "cose", animate: false, randomize: true, nodeRepulsion: () => compact ? 120000 : 400000, idealEdgeLength: () => compact ? 70 : 140, nodeOverlap: 40, padding: compact ? 34 : 24 },
+  }).on("tap", "node", e => onTap(e.target.id()));
+}
+
+function preview(id) {
+  const p = kb.page[id];
+  if (!p) return `<p class="empty">Bấm vào một nút để xem nhanh trang đó: tóm tắt, fact và quan hệ.</p>`;
+  return `<h2>${dot(p.type)}${esc(p.id)} ${stateIssue(p)}</h2><p class="muted" style="margin:0">${esc(ASPECT[p.type])} · ${esc(p.summary)}</p>
+    ${p.facts.length ? `<ul class="facts">${p.facts.slice(0, 10).map(f => `<li>${esc(f.text.replace(/\[\[([^\]|#]+)[^\]]*\]\]/g, "$1"))}</li>`).join("")}</ul>` : ""}
+    <div>${relBlock(id)}</div><p style="margin:0"><a href="#p=${encodeURIComponent(id)}">Mở trang đầy đủ</a></p>`;
+}
+
+function graph() {
+  const chips = ASPECTS.map(([t, l]) => `<button type="button" class="chip" data-gtype="${t}" aria-pressed="${ui.graphTypes.has(t)}">${dot(t)}${l}</button>`).join("");
+  app.innerHTML = topBar("graph") + `<div class="toolbar" style="margin-bottom:10px">${chips}
+      <input type="search" id="gq" placeholder="Tìm một trang" aria-label="Tìm trang trên graph"></div>
+    <div class="graph-wrap"><div id="graph" role="img" aria-label="Graph quan hệ giữa các trang"></div><div class="card panel" id="panel">${preview(ui.selected)}</div></div>`;
+  const ids = kb.pages.filter(p => ui.graphTypes.has(p.type)).map(p => p.id);
+  const cy = drawGraph(document.getElementById("graph"), ids, select);
+  function select(id) {
+    ui.selected = id;
+    document.getElementById("panel").innerHTML = preview(id);
+    const n = cy.getElementById(id);
+    if (!n.length) return;
+    cy.elements().addClass("faded");
+    n.closedNeighborhood().removeClass("faded");
+    cy.$(":selected").unselect(); n.select();
+  }
+  cy.on("tap", e => { if (e.target === cy) { cy.elements().removeClass("faded"); } });
+  if (ui.selected) select(ui.selected);
+  app.querySelectorAll("[data-gtype]").forEach(b => b.onclick = () => {
+    const t = b.dataset.gtype;
+    ui.graphTypes.has(t) ? ui.graphTypes.delete(t) : ui.graphTypes.add(t);
+    graph();
+  });
+  document.getElementById("gq").oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    const hit = q && ids.find(id => id.includes(q));
+    if (hit) { select(hit); cy.animate({ center: { eles: cy.getElementById(hit) }, zoom: 1.2 }, { duration: 250 }); }
+  };
+}
+
+function pageView(id) {
+  const p = kb.page[id];
+  if (!p) { app.innerHTML = topBar("") + `<p class="empty">Không tìm thấy trang ${esc(id)}. <a href="#">Về tổng quan</a></p>`; return; }
+  const neighbors = [...new Set([id, ...p.rels.map(r => r.to), ...(kb.relIn[id] || []).map(r => r.from)])].filter(x => kb.page[x]);
+  const actions = kb.actions.filter(a => !a.done && a.page === id);
+  const srcs = p.cites;
+  app.innerHTML = topBar("") + `<div class="detail"><header><a href="#">← Tổng quan</a><h1>${esc(p.id)}</h1>
+      <div class="meta"><span>${dot(p.type)}${esc(ASPECT[p.type] || p.type)}</span>${stateIssue(p)}<span>cập nhật ${fmt(p.updated)}</span><span>${esc(p.summary)}</span></div></header>
+    <div class="grid">
+      <div class="card c7"><div class="md" id="body">Đang tải...</div></div>
+      <div class="c5" style="display:grid;gap:12px;align-content:start">
+        <div class="card"><h2>Quan hệ</h2>${neighbors.length > 1 ? `<div class="mini" id="mini"></div>` : ""}${relBlock(id)}</div>
+        ${actions.length ? `<div class="card"><h2>Việc cần làm</h2><ul class="list">${actions.map(actionItem).join("")}</ul></div>` : ""}
+        <div class="card"><h2>Nguồn</h2>${srcs.length ? `<ul class="list">${srcs.map(s => kb.source[s]
+          ? `<li><a href="#s=${encodeURIComponent(s)}">${esc(kb.source[s].title)}</a><span class="meta"><span class="pill">${esc(kb.source[s].kind)}</span>${fmt(kb.source[s].date)}</span></li>`
+          : `<li><span class="broken">${esc(s)}</span></li>`).join("")}</ul>` : `<p class="empty">Chưa có nguồn.</p>`}</div>
+      </div></div></div>`;
+  fill(document.getElementById("body"), "/api/page/" + encodeURIComponent(id), true);
+  const mini = document.getElementById("mini");
+  if (mini) drawGraph(mini, neighbors, x => { location.hash = "p=" + encodeURIComponent(x); }, true).getElementById(id).select();
+}
+
+function sourceView(id) {
+  const s = kb.source[id];
+  if (!s) { app.innerHTML = topBar("") + `<p class="empty">Không tìm thấy nguồn ${esc(id)}. <a href="#">Về tổng quan</a></p>`; return; }
+  const origin = /^https?:\/\//.test(s.origin) ? `<a href="${esc(s.origin)}" target="_blank" rel="noopener">${esc(s.origin)}</a>` : esc(s.origin);
+  const used = [...(kb.usedBy[id] || [])];
+  app.innerHTML = topBar("") + `<div class="detail"><header><a href="#">← Tổng quan</a><h1>${esc(s.title)}</h1>
+      <div class="meta"><span class="pill">${esc(s.kind)}</span><span>${fmt(s.date)}</span><span>nạp ${fmt(s.ingested)}</span><span>${origin}</span></div></header>
+    <div class="grid"><div class="card c8"><div class="md" id="body">Đang tải...</div></div>
+      <div class="card c4"><h2>Dùng ở ${used.length} trang</h2><div>${used.length ? used.map(pageLink).join(" · ") : `<span class="muted">chưa trang nào dùng</span>`}</div></div></div></div>`;
+  fill(document.getElementById("body"), "/api/source/" + encodeURIComponent(id));
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("p=")) pageView(h.slice(2));
+  else if (h.startsWith("s=")) sourceView(h.slice(2));
+  else if (h === "graph") graph();
+  else if (h === "knowledge") knowledge();
+  else overview();
+  if (!h.startsWith("p=") && !h.startsWith("s=")) window.scrollTo(0, 0);
+  document.getElementById("reload").onclick = load;
+}
+
+let snapshot = "";
+async function load(onlyIfChanged) {
+  try {
+    const data = await api("/api/data");
+    const text = JSON.stringify(data);
+    if (onlyIfChanged === true && text === snapshot) return;
+    snapshot = text;
+    kb = index(data);
+    document.title = "KB · " + kb.kb;
+    route();
+  } catch (e) {
+    app.innerHTML = `<p class="err" style="padding-top:40px">Không đọc được KB: ${esc(e.message)}. Kiểm tra server dashboard còn chạy không (/kb:dashboard).</p>`;
+  }
+}
+
+window.addEventListener("hashchange", () => kb && route());
+window.addEventListener("focus", () => kb && load(true));
+load();
+</script>
+</body>
+</html>

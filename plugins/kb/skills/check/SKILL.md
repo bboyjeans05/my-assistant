@@ -1,6 +1,6 @@
 ---
 name: check
-description: Audit a KB vault for conflicts, stale assumptions, unsourced claims, broken links and index drift. Use when the user runs /kb:check or, inside a KB vault, asks to check, clean up or review the health of the KB.
+description: Audit a KB vault for contradictions, duplicates, misfiled pages, broken relations, unsourced facts and index drift. Use when the user runs /kb:check or, inside a KB vault, asks to check, clean up or review the health of the KB.
 ---
 
 # KB check
@@ -11,16 +11,17 @@ Scan all of `kb/` and report. Fix only the mechanical issues; anything that chan
 
 ## Checks
 
-1. **Index drift**: pages missing from `kb/index.md`, index entries with no page, summaries that no longer match the page's `summary:`. Fix these directly.
-2. **Broken links**: `[[...]]` that resolve to no file in `kb/` or `sources/`. Fix obvious typos directly; list the rest.
-3. **Malformed claims**: labeled claims not on their own list line, or not in the exact shape of the conventions, so the dashboard sync would miss them. Fix the shape directly without changing meaning.
-4. **Unsourced claims**: labeled claims without `(src: ...)`, or citing a source file that does not exist.
-5. **Conflicts**: claims on the same subject across pages that disagree and are not yet marked `needs-verification`.
-6. **Stale assumptions**: `assumption` claims whose newest source is older than 14 days.
-7. **Open questions**: entries in `kb/open-questions.md` that a later source now answers. Propose resolving them.
-8. **Missing pages**: terms, systems or people mentioned on 3 or more pages that have no page of their own and are not in `glossary.md`.
-9. **Orphans**: pages no other page links to.
+1. **Index drift**: pages missing from `kb/index.md` or under the wrong aspect heading, index entries with no page, summaries that no longer match the page's `summary:`. Fix these directly.
+2. **Misfiled pages**: a page whose `type` does not match its folder or its content (a process written up as a system, an issue inside a decision page). Propose the move.
+3. **Broken links and relations**: `[[...]]` or relation targets that resolve to no file in `kb/` or `sources/`, image embeds whose file does not exist, and relation names outside the conventions. Fix obvious typos directly; list the rest.
+4. **Malformed lines**: facts, relations or actions not in the exact shape of the conventions, so the dashboard would miss them. Fix the shape directly without changing meaning.
+5. **Unsourced facts**: facts without `(src: ...)`, or citing a source file that does not exist.
+6. **Contradictions**: facts on different pages that disagree. Propose keeping the one from the newer source.
+7. **Duplicates**: the same fact repeated across pages, or pages covering the same entity. Propose merging.
+8. **Missing relations**: systems and processes without an `owner`; people without any `knows` or `owner`; issues without `affects`. List them as gaps, do not invent relations.
+9. **Stale actions**: open actions the KB shows are already done, or past their due date. Propose ticking or keeping them.
+10. **Missing pages**: entities mentioned on 3 or more pages that have no page of their own and are not in `glossary.md`.
 
 ## Report
 
-In the vault's language, grouped by check, most important first (conflicts, unsourced claims, stale assumptions). For each item give the page, the claim, and a suggested action. End with what was fixed automatically, and commit those fixes as the conventions describe. Ask before applying any suggested action that changes a claim.
+In the vault's language, grouped by check, most important first (contradictions, misfiled pages, unsourced facts). For each item give the page, the problem, and a suggested action. End with what was fixed automatically. Then ask with AskUserQuestion (multi-select) which of the suggested actions that change a fact to apply, and apply only those.

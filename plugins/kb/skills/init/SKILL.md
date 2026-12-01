@@ -1,70 +1,69 @@
 ---
 name: init
-description: Create a new KB vault in the current folder - folder layout, index, glossary, open questions, vault CLAUDE.md, .gitignore and git repository. Use when the user runs /kb:init or asks to set up a new knowledge base vault.
+description: Turn the current folder into a KB vault - ask for the KB name, create the project map layout, index, glossary, actions and the vault CLAUDE.md. Use when the user runs /kb:init or asks to set up a new knowledge base in a folder.
 ---
 
 # Init
 
 Read `conventions.md` in the plugin root (two directories above this skill's base directory) first.
 
-If the current folder already has `kb/index.md`, it is already a vault: say so and stop. If the folder is a clone of an existing vault repo, there is nothing to do.
+If the current folder already has `kb/index.md`, it is already a vault: show its KB name from `CLAUDE.md` and stop. If the folder has other content, list what is there and ask before creating the vault next to it.
 
-Ask the user, in one message, for the vault language (default Vietnamese) and whether to push automatically after each commit (default no). Then create:
+## 1. Ask
 
-1. Folders: `inbox/`, `sources/notes/`, `sources/meetings/`, `sources/confluence/`, `sources/files/`, `kb/systems/`, `kb/domain/`, `kb/people/`, `kb/decisions/`, `kb/topics/`.
+In one AskUserQuestion call, ask for:
+- **KB name**: lowercase letters, digits and hyphens (e.g. `shophelp-onboarding`). It names this KB on the dashboard. Offer one or two names derived from the folder name as options.
+- **Language** for pages and replies: Vietnamese (recommended) or English as options.
+
+Validate the name against `^[a-z0-9][a-z0-9-]{1,62}$` and ask again if it fails.
+
+## 2. Create
+
+1. Folders: `inbox/`, `sources/notes/`, `sources/meetings/`, `sources/confluence/`, `sources/files/`, and under `kb/`: `context/`, `domain/`, `systems/`, `people/`, `processes/`, `decisions/`, `issues/`, `briefs/`.
 
 2. `CLAUDE.md`:
    ```markdown
    # KB vault
 
-   This folder is a knowledge base vault managed by the `kb` plugin. The plugin's `conventions.md` defines the layout, file formats, certainty labels and rules.
+   This folder is a knowledge base vault managed by the `kb` plugin. The plugin's `conventions.md` defines the layout, file formats and rules.
 
    - A message that states information is captured with `kb:note`.
    - A question about the work is answered with `kb:ask`.
-   - `/kb:ingest` processes the inbox; `/kb:check` audits the KB.
+   - `/kb:ingest` processes the inbox, `/kb:brief` writes today's suggestions, `/kb:check` audits the KB, `/kb:dashboard` opens the dashboard, `/kb:clean` wipes the KB.
 
    ## Vault settings
 
+   - KB name: <name>
    - Language: <language>
    - Confluence pages: read in Chrome (claude-in-chrome), describing each diagram in words
-   - Meeting transcripts: Claude Meetings MCP, or pasted by the user
-   - Auto push after commit: <yes|no>
+   - Meeting transcripts: pasted by the user (Claude Meetings cannot be read from Claude Code)
    ```
 
-3. `kb/index.md`:
+3. `kb/index.md`, with the aspect names translated into the vault language:
    ```markdown
    # KB index
 
-   One line per page: `- [[page-name]] - summary`.
-
-   ## Systems
+   ## Context
 
    ## Domain
 
+   ## Systems
+
    ## People
+
+   ## Processes
 
    ## Decisions
 
-   ## Topics
+   ## Issues
 
    ## Reference
    - [[glossary]] - <"Internal terms" in the vault language>
-   - [[open-questions]] - <"Open questions and unresolved conflicts" in the vault language>
+   - [[actions]] - <"To-do list" in the vault language>
    ```
 
-4. `kb/glossary.md` and `kb/open-questions.md`, each with `type: topic`, a one-line `summary`, `updated:` today, a title, and one line showing the entry format from the conventions.
+4. `kb/glossary.md` and `kb/actions.md`, each with `type: reference`, a one-line `summary`, `updated:` today and a title, and nothing else.
 
-5. `.gitignore`:
-   ```
-   private/
-   inbox/*
-   !inbox/*.md
-   sources/files/*
-   !sources/files/*.md
-   .obsidian/workspace*.json
-   __pycache__/
-   ```
+## 3. Report
 
-6. `git init`, then commit everything as `init: new vault`.
-
-Reply with the folder tree and the next step: capture with `/kb:note`, process with `/kb:ingest`, ask with `/kb:ask`.
+Reply with the KB name and the next steps, in a few lines: capture anything with `/kb:note` or by just typing it, process with `/kb:ingest`, ask with `/kb:ask`, start the day with `/kb:brief` and `/kb:dashboard`.
