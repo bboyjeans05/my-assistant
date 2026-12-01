@@ -1,0 +1,13 @@
+{
+  "name": "personal-kb",
+  "owner": {
+    "name": "personal-kb"
+  },
+  "plugins": [
+    {
+      "name": "kb",
+      "source": "./plugins/kb",
+      "description": "Personal knowledge base assistant: capture, ingest, ask, check."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "name": "kb",
+  "version": "0.1.0",
+  "description": "Personal knowledge base assistant: capture notes, ingest meetings, Confluence pages and files into a Markdown vault, and answer questions from it with sources and certainty labels."
+}
