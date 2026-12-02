@@ -11,7 +11,7 @@ The brief turns what the KB holds into what the user should do today while onboa
 
 ## 1. Read
 
-1. `kb/index.md`, and count pages and facts per aspect of the project map.
+1. `kb/index.md`, and the coverage from `python "<plugin root>/scripts/kb.py" stats` (pages and facts per aspect, systems and processes with no owner, thin pages, open issues nobody owns or knows).
 2. `kb/actions.md`: open actions, overdue or due soon first.
 3. All `issues/` pages with `status: open`, and the pages they `affects`.
 4. All `people/` pages and their `owner` and `knows` relations.
@@ -33,7 +33,8 @@ Write `kb/briefs/YYYY-MM-DD.md` (today; overwrite if it exists), frontmatter `ty
 2. **Who to ask**: person, topic, the question to ask
 3. **Read or explore next**: pages, sources or systems to look into
 4. **Worth noticing**: connections, risks, contradictions
-5. **Open actions**: overdue and due soon from `kb/actions.md`, plus the count of other open ones
+5. **Coverage**: the aspects still empty or thin and the most important pages with no owner, each with the one question or source that would fill it
+6. **Open actions**: overdue and due soon from `kb/actions.md`, plus the count of other open ones
 
 Skip a section that would be empty, except Top 3. Do not repeat the project map counts; the dashboard shows them next to the brief.
 

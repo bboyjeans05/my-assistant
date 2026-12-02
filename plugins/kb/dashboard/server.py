@@ -11,6 +11,7 @@ import mimetypes
 import re
 import sys
 import webbrowser
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
@@ -24,8 +25,10 @@ FACT_RE = re.compile(r"^\s*[-*]\s+(.*\(src:[^)]*\).*)$")
 REL_RE = re.compile(r"^\s*[-*]\s+(" + "|".join(RELATIONS) + r")\s*:\s*(.*)$")
 ACTION_RE = re.compile(r"^\s*[-*]\s+\[([ xX])\]\s+(.+)$")
 IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)\)")
+LOCAL_LINK_RE = re.compile(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 KB_NAME_RE = re.compile(r"^\s*-\s*KB name:\s*(\S+)", re.M)
+EXTRA_ASPECT_RE = re.compile(r"^\s*-\s*([a-z0-9][a-z0-9-]*):\s*(.+?)\s+-\s+(.+)$")
 
 
 def read(path):
@@ -78,6 +81,21 @@ class Vault:
         m = KB_NAME_RE.search(read(claude_md)) if claude_md.exists() else None
         return m.group(1) if m else self.root.name
 
+    def extra_aspects(self):
+        """Aspects the vault added to the project map, from the "## Extra aspects" section of CLAUDE.md."""
+        claude_md = self.root / "CLAUDE.md"
+        if not claude_md.exists():
+            return []
+        section = re.split(r"^## Extra aspects\s*$", read(claude_md), maxsplit=1, flags=re.M)
+        if len(section) < 2:
+            return []
+        out = []
+        for line in re.split(r"^## ", section[1], maxsplit=1, flags=re.M)[0].split("\n"):
+            m = EXTRA_ASPECT_RE.match(line)
+            if m:
+                out.append({"type": m.group(1), "folder": m.group(1), "label": m.group(2), "holds": m.group(3)})
+        return out
+
     def files(self, folder):
         base = self.root / folder
         return sorted(base.rglob("*.md")) if base.exists() else []
@@ -108,7 +126,8 @@ class Vault:
                 pages.append(self.parse_page(p.stem, path, meta, body))
 
         briefs = sorted((b for b in briefs if b["date"]), key=lambda b: b["date"], reverse=True)
-        return {"kb": self.name(), "pages": pages, "sources": sources, "actions": actions, "briefs": briefs}
+        return {"kb": self.name(), "pages": pages, "sources": sources, "actions": actions, "briefs": briefs,
+                "extra_aspects": self.extra_aspects()}
 
     @staticmethod
     def parse_page(stem, path, meta, body):
@@ -133,12 +152,22 @@ class Vault:
         }
 
     @staticmethod
-    def parse_actions(body):
-        actions = []
-        for line in plain_lines(body):
-            m = ACTION_RE.match(line)
-            if not m:
+    def action_lines(body):
+        """(raw line, line without inline code) for every action line outside fenced code."""
+        fenced = False
+        for raw in body.split("\n"):
+            if raw.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
                 continue
+            line = CODE_RE.sub("", raw)
+            if not fenced and ACTION_RE.match(line):
+                yield raw, line
+
+    @classmethod
+    def parse_actions(cls, body):
+        actions = []
+        for raw, line in cls.action_lines(body):
+            m = ACTION_RE.match(line)
             meta_part = (SRC_RE.search(m.group(2)) or [None, ""])[1] or ""
             page = re.search(r"page:\s*\[\[([^\]|#]+)", meta_part)
             due = re.search(r"due:\s*(\d{4}-\d{2}-\d{2})", meta_part)
@@ -148,8 +177,34 @@ class Vault:
                 "page": page.group(1).strip() if page else None,
                 "due": due.group(1) if due else None, "done_on": done.group(1) if done else None,
                 "sources": [s for s in links(re.sub(r"page:\s*\[\[[^\]]*\]\]", "", meta_part))],
+                "line": raw,
             })
         return actions
+
+    def set_action(self, line, done):
+        """Tick or untick the action whose line in kb/actions.md is exactly `line`."""
+        path = self.root / "kb" / "actions.md"
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        nl = "\r\n" if "\r\n" in text else "\n"
+        lines = text.split(nl)
+        if lines.count(line) != 1:
+            return False
+        if done:
+            new = re.sub(r"^(\s*[-*]\s+)\[ \]", r"\1[x]", line, count=1)
+            stamp = f"done: {date.today().isoformat()}"
+            srcs = list(SRC_RE.finditer(new))
+            new = new[:srcs[-1].end() - 1] + f", {stamp})" + new[srcs[-1].end():] if srcs else f"{new} ({stamp})"
+        else:
+            new = re.sub(r"^(\s*[-*]\s+)\[[xX]\]", r"\1[ ]", line, count=1)
+            new = re.sub(r",\s*done:\s*\d{4}-\d{2}-\d{2}", "", new)
+            new = re.sub(r"\s*\(done:\s*\d{4}-\d{2}-\d{2}\)", "", new)
+        lines[lines.index(line)] = new
+        text = nl.join(lines)
+        text = re.sub(r"^updated:.*$", f"updated: {date.today().isoformat()}", text, count=1, flags=re.M)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        return True
 
     def body(self, folder, stem):
         for p in self.files(folder):
@@ -167,14 +222,14 @@ class Vault:
 
     def rewrite_images(self, file, body):
         def to_url(m):
-            target = m.group(2)
-            if re.match(r"^[a-z]+:", target):
+            target = m.group(3)
+            if re.match(r"^[a-z]+:", target) or target.startswith(("#", "/")):
                 return m.group(0)
             resolved = (file.parent / unquote(target)).resolve()
             if not resolved.is_relative_to(self.root) or not resolved.exists():
                 return m.group(0)
-            return f"![{m.group(1)}](/files/{quote(self.rel(resolved))})"
-        return IMG_RE.sub(to_url, body)
+            return f"{m.group(1)}[{m.group(2)}](/files/{quote(self.rel(resolved))})"
+        return LOCAL_LINK_RE.sub(to_url, body)
 
     def file(self, rel_path):
         path = (self.root / unquote(rel_path)).resolve()
@@ -222,6 +277,17 @@ class Handler(BaseHTTPRequestHandler):
             if f:
                 return self.send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
         self.send(404, "not found", "text/plain; charset=utf-8")
+
+    def do_POST(self):
+        # JSON only: a cross-site form cannot send it, and a cross-site fetch is stopped by the missing CORS headers.
+        if urlparse(self.path).path != "/api/action" or not self.headers.get("Content-Type", "").startswith("application/json"):
+            return self.json({"error": "not found"}, 404)
+        try:
+            req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            ok = self.vault.set_action(req["line"], bool(req["done"]))
+        except (ValueError, KeyError, TypeError):
+            return self.json({"error": "bad request"}, 400)
+        return self.json({"ok": True}) if ok else self.json({"error": "action changed, reload"}, 409)
 
 
 def main():

@@ -104,6 +104,10 @@ input[type=search]::placeholder{color:var(--muted)}
 ul.list{list-style:none;margin:0;padding:0;display:grid}
 ul.list li{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:3px;font-size:14px}
 ul.list li:first-child{border-top:0;padding-top:0}
+li.act{grid-template-columns:auto 1fr;column-gap:10px}li.act>.meta{grid-column:2}
+li.act input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--ok);cursor:pointer}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);padding:8px 14px;border-radius:var(--r-s);font-size:13px;z-index:50}
+li.act.done>span{text-decoration:line-through;color:var(--muted)}
 .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
 .map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
@@ -171,9 +175,10 @@ mark{background:var(--warn-soft);color:inherit;border-radius:2px;padding:0 1px}
 <script>
 const app = document.getElementById("app");
 const DAY = 86400000;
-const ASPECTS = [["context", "Bối cảnh"], ["domain", "Domain"], ["system", "Hệ thống"], ["person", "Con người"],
+const BASE_ASPECTS = [["context", "Bối cảnh"], ["domain", "Domain"], ["system", "Hệ thống"], ["person", "Con người"],
   ["process", "Quy trình"], ["decision", "Quyết định"], ["issue", "Vấn đề"]];
-const ASPECT = Object.fromEntries([...ASPECTS, ["reference", "Tham khảo"]]);
+let ASPECTS = BASE_ASPECTS;
+let ASPECT = Object.fromEntries([...ASPECTS, ["reference", "Tham khảo"]]);
 const REL = {
   owner: ["Phụ trách bởi", "Là owner của"], depends_on: ["Phụ thuộc vào", "Được dùng bởi"],
   part_of: ["Thuộc về", "Gồm"], affects: ["Ảnh hưởng tới", "Bị ảnh hưởng bởi"],
@@ -257,7 +262,9 @@ function actionItem(a) {
   const t = today();
   const due = a.due ? (a.due < t ? `<span class="pill p-bad">quá hạn ${fmt(a.due)}</span>`
     : a.due === t ? `<span class="pill p-warn">hôm nay</span>` : `<span class="pill">hạn ${fmt(a.due)}</span>`) : "";
-  return `<li><span>${esc(a.text)}</span><span class="meta">${due}${a.page ? pageLink(a.page) : ""}</span></li>`;
+  const idx = kb.actions.indexOf(a);
+  return `<li class="act${a.done ? " done" : ""}"><input type="checkbox" data-act="${idx}"${a.done ? " checked" : ""} aria-label="Xong">
+    <span>${esc(a.text)}</span><span class="meta">${due}${a.page ? pageLink(a.page) : ""}</span></li>`;
 }
 
 function stateIssue(p) {
@@ -280,7 +287,7 @@ function overview() {
         <span class="n"><span>${esc(p.id)}</span>${stateIssue(p) || `<span class="pill num">${p.facts.length}</span>`}</span>
         <span class="s">${esc(p.summary)}</span></a>`).join("");
     const more = pages.length > 6 ? `<a class="more" href="#knowledge" data-type="${t}">+${pages.length - 6} trang khác</a>` : "";
-    return `<div class="col ${cls}" style="--col:var(--a-${t})"><div class="col-h"><span>${label}</span><b class="num">${pages.length}</b></div>
+    return `<div class="col ${cls}" style="--col:var(--a-${t},var(--muted))"><div class="col-h"><span>${label}</span><b class="num">${pages.length}</b></div>
       ${items || `<span class="gap">Chưa biết gì về phần này</span>`}${more}</div>`;
   }).join("");
 
@@ -467,11 +474,38 @@ async function load(onlyIfChanged) {
     if (onlyIfChanged === true && text === snapshot) return;
     snapshot = text;
     kb = index(data);
+    const added = (data.extra_aspects || []).filter(a => !BASE_ASPECTS.some(b => b[0] === a.type)).map(a => [a.type, a.label]);
+    added.filter(([t]) => !ASPECTS.some(a => a[0] === t)).forEach(([t]) => ui.graphTypes.add(t));
+    ASPECTS = [...BASE_ASPECTS, ...added];
+    ASPECT = Object.fromEntries([...ASPECTS, ["reference", "Tham khảo"]]);
     document.title = "KB · " + kb.kb;
     route();
   } catch (e) {
     app.innerHTML = `<p class="err" style="padding-top:40px">Không đọc được KB: ${esc(e.message)}. Kiểm tra server dashboard còn chạy không (/kb-dashboard).</p>`;
   }
+}
+
+document.addEventListener("change", async e => {
+  const box = e.target.closest("input[data-act]");
+  if (!box) return;
+  const a = kb.actions[+box.dataset.act];
+  box.disabled = true;
+  try {
+    const r = await fetch("/api/action", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line: a.line, done: box.checked }) });
+    if (!r.ok) throw new Error((await r.json()).error || r.status);
+    box.closest("li").classList.toggle("done", box.checked);
+  } catch (err) {
+    box.checked = !box.checked;
+    alertBar("Không lưu được: " + err.message);
+  }
+  setTimeout(() => load(true), 900);
+});
+
+function alertBar(msg) {
+  const el = Object.assign(document.createElement("div"), { className: "toast", textContent: msg });
+  document.body.append(el);
+  setTimeout(() => el.remove(), 4000);
 }
 
 window.addEventListener("hashchange", () => kb && route());

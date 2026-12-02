@@ -1,5 +1,5 @@
 {
   "name": "kb",
-  "version": "0.9.0",
+  "version": "0.13.0",
   "description": "Onboarding knowledge base: capture notes, meetings, documents and discoveries into a project map with named relations, ask it for answers and suggestions, get a daily brief, and browse it all on a local dashboard."
 }

@@ -7,7 +7,7 @@ description: Audit a KB vault for contradictions, duplicates, misfiled pages, br
 
 Read `conventions.md` in the plugin root (two directories above this skill's base directory) and the vault's `CLAUDE.md` first.
 
-Scan all of `kb/` and report. Fix only the mechanical issues; anything that changes meaning goes to the user.
+First run `python "<plugin root>/scripts/kb.py" validate` in the vault folder: it finds the mechanical problems of checks 1, 3, 4 and 5 (index, links, relation names, image embeds, line shapes, sources). Fix what it reports, then scan all of `kb/` for the rest and report. Fix only the mechanical issues; anything that changes meaning goes to the user.
 
 ## Checks
 

@@ -15,13 +15,11 @@ Count and show the user:
 - files in `sources/`
 - files in `inbox/`
 
-Say plainly that the vault has no history and the deletion cannot be undone. Ask the user to type the KB name (from the vault settings) to confirm. Proceed only if the reply is exactly that name; anything else cancels.
+Say plainly that everything listed will be deleted; it can be brought back only with `/kb-undo` right afterwards. Ask the user to type the KB name (from the vault settings) to confirm. Proceed only if the reply is exactly that name; anything else cancels.
 
 ## 2. Wipe
 
-Delete every file under `inbox/`, `sources/` and `kb/`, keeping the folder layout from the conventions. Recreate the `kb/` folders, `kb/index.md`, `kb/glossary.md` and `kb/actions.md` exactly as the init skill (`../init/SKILL.md`, step 2, items 1, 3 and 4) describes, in the vault's language, with `updated:` today.
-
-Leave `CLAUDE.md`, `private/` and anything else outside `inbox/`, `sources/` and `kb/` untouched.
+Run `python "<plugin root>/scripts/kb.py" reset` in the vault folder. It saves a restore point, deletes everything under `inbox/`, `sources/` and `kb/`, and recreates the empty layout, index, glossary and actions. `CLAUDE.md`, `private/` and anything else are left untouched.
 
 ## 3. Report
 

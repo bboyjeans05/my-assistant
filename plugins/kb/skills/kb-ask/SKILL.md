@@ -18,6 +18,8 @@ Answer from `kb/` the way an assistant who has read and connected everything wou
 4. Search `kb/` and `sources/` for the question's key terms and their synonyms, to catch facts the relations did not lead to.
 5. Check `kb/actions.md` for open actions on the same subject, and open the original in `sources/` when exact wording or detail matters.
 6. When the question is about a flow, an architecture, a layout or anything a diagram on the relevant pages shows, open the original image files those pages and sources embed and look at them; the Mermaid redraw and the descriptions can miss details.
+7. Sources kept as original files (a PDF, a spreadsheet, slides, data, code; the `.md` companion links to it) hold more than the KB took from them: when one bears on the question, read the original itself (with a short script for formats you cannot open directly).
+8. Links on the relevant pages and in `sources/links/` were saved without being read. When one is likely to hold the answer, open it now, without asking: Confluence, Jira and other sign-in pages in Chrome (claude-in-chrome), public pages with a web fetch. Only read; never act on the page. If it cannot be opened, say so and answer from the rest.
 
 ## 2. If the KB is not enough
 

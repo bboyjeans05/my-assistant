@@ -19,50 +19,13 @@ Validate the name against `^[a-z0-9][a-z0-9-]{1,62}$` and ask again if it fails.
 
 ## 2. Create
 
-1. Folders: `inbox/`, `sources/notes/`, `sources/meetings/`, `sources/confluence/`, `sources/files/`, and under `kb/`: `context/`, `domain/`, `systems/`, `people/`, `processes/`, `decisions/`, `issues/`, `briefs/`.
+Run, in this folder, with `python`, `python3` or `py`, whichever exists:
 
-2. `CLAUDE.md`:
-   ```markdown
-   # KB vault
+```
+python "<plugin root>/scripts/kb.py" init --name <name> --lang vi|en
+```
 
-   This folder is a knowledge base vault managed by the `kb` plugin. The plugin's `conventions.md` defines the layout, file formats and rules.
-
-   - A message that states information is captured with `kb-note`.
-   - A question about the work is answered with `kb-ask`.
-   - `/kb-ingest` processes the inbox, `/kb-brief` writes today's suggestions, `/kb-check` audits the KB, `/kb-dashboard` opens the dashboard, `/kb-clean` wipes the KB.
-
-   ## Vault settings
-
-   - KB name: <name>
-   - Language: <language>
-   - Confluence pages: read in Chrome (claude-in-chrome), describing each diagram in words
-   - Meeting transcripts: pasted by the user (Claude Meetings cannot be read from Claude Code)
-   ```
-
-3. `kb/index.md`, with the aspect names translated into the vault language:
-   ```markdown
-   # KB index
-
-   ## Context
-
-   ## Domain
-
-   ## Systems
-
-   ## People
-
-   ## Processes
-
-   ## Decisions
-
-   ## Issues
-
-   ## Reference
-   - [[glossary]] - <"Internal terms" in the vault language>
-   - [[actions]] - <"To-do list" in the vault language>
-   ```
-
-4. `kb/glossary.md` and `kb/actions.md`, each with `type: reference`, a one-line `summary`, `updated:` today and a title, and nothing else.
+It creates the folder layout, the vault `CLAUDE.md` with the settings, `kb/index.md` with the aspect headings, `kb/glossary.md` and `kb/actions.md`.
 
 ## 3. Report
 

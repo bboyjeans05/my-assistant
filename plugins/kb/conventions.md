@@ -15,7 +15,8 @@ sources/            originals, never edited after ingest
   notes/            hand notes
   meetings/         meeting transcripts
   confluence/       Confluence pages (text + description of diagrams)
-  files/            any other file
+  files/            documents and files: Markdown, or the original file kept as is next to a .md companion
+  links/            links the user gave, saved without opening them
 kb/                 synthesized knowledge
   index.md          catalog: one line per page under its aspect, kept in sync on every write
   context/          the project map, one folder per aspect (see Project map)
@@ -25,11 +26,33 @@ kb/                 synthesized knowledge
   processes/
   decisions/
   issues/
+  <other>/          extra aspects the vault added (see Project map)
   glossary.md       internal terms
   actions.md        the user's to-do list
   briefs/           daily briefs, YYYY-MM-DD.md
 private/            the user's own notes; never read by skills unless asked, never shown on the dashboard
+.kb/                tool state: restore points and sources not yet merged; never edited by hand
 ```
+
+## Tools
+
+`scripts/kb.py` in the plugin root does the steps that must be exact, so they never depend on retyping. Run it in the vault folder with `python`, `python3` or `py`, whichever exists:
+
+| Command | Does |
+|---|---|
+| `init --name <n> --lang vi\|en` | create the vault layout |
+| `snapshot --label <why>` | save a restore point of `inbox/`, `sources/` and `kb/` (the last 10 are kept) |
+| `undo [--dry-run]` | go back to the latest restore point, keeping notes captured since |
+| `capture [--file <path>]` | put the inbox (or one file) into `sources/` as Source files below describes, verify, empty the inbox, add to the pending list |
+| `link --url <url> [--note <text>]` | save a link as a source without opening it |
+| `pending` | sources captured but not yet merged into `kb/` |
+| `review` | every `kb/` line citing each pending source, for the `kb-verifier` agent that checks them against the sources |
+| `validate` | check every rule below that a script can check: index, links, relations, sources, line shapes, actions |
+| `done` | `validate`, then clear the pending list |
+| `stats` | coverage of the project map |
+| `reset` | save a restore point, then wipe `inbox/`, `sources/` and `kb/` back to an empty vault |
+
+A session opened in a vault starts with a short status line (inbox items, overdue actions, missing brief) from the plugin's hook.
 
 ## Project map
 
@@ -47,13 +70,23 @@ Every KB page belongs to exactly one aspect. The aspect sets the page's `type` a
 
 `glossary.md` and `actions.md` have `type: reference`; briefs have `type: brief`.
 
+### Extra aspects
+
+The seven aspects are the default map, not a limit. When ingest meets knowledge that fits none of them and that will grow into several pages (for example environments and access, vendors and partners, customers, metrics and dashboards, tools), it adds an aspect:
+
+1. A folder `kb/<folder>/`, kebab-case and plural (`environments`, `vendors`).
+2. A line under `## Extra aspects` in the vault `CLAUDE.md`: `- <folder>: <label in the vault language> - <what it holds>`, e.g. `- environments: Môi trường - dev, staging, production và cách truy cập`. Add the heading if the file has none.
+3. A heading with the label in `kb/index.md`, after the seven.
+
+Pages in it have `type: <folder>`. Prefer an existing aspect whenever the knowledge fits one reasonably (a vendor's API is a system; an outage is an issue); never add an aspect for a single page.
+
 ## Source files
 
 Named `YYYY-MM-DD-short-slug.md`, unique across all of `sources/` (add `-HHMM` when needed). Frontmatter:
 
 ```yaml
 ---
-kind: note | meeting | confluence | file
+kind: note | meeting | confluence | file | link
 title: Arch review - retry and DLQ
 date: 2026-12-01
 origin: <URL, file path, or meeting id>
@@ -61,16 +94,26 @@ ingested: 2026-12-01
 ---
 ```
 
-`date` is when the content was produced, `ingested` when it entered the vault. The body is the original content, unchanged. A non-text file (PDF, image) is kept next to a `.md` companion of the same name that has the frontmatter and the extracted text. Never edit a source after ingest; corrections go into `kb/`.
+`date` is when the content was produced, `ingested` when it entered the vault. Never edit a source's body after ingest; corrections go into `kb/`.
+
+A source is stored as Markdown only when that loses nothing; otherwise the original file is kept so it can be read in full when a question needs it:
+
+| Input | Stored as |
+|---|---|
+| A note, a pasted transcript, a `.md` or `.txt` file | Markdown: the content verbatim under the frontmatter |
+| An `.html` or `.docx` document with only text, lists, tables and links | Markdown converted by `kb.py capture` (never by retyping) |
+| Anything else: PDF, image, spreadsheet, slides, CSV, JSON, code, a document with images | the original file, byte for byte, next to a `.md` companion of the same name |
+| A link | `sources/links/`: the URL and what the user said about it; the page is not opened |
+
+A companion holds the frontmatter, a link to the original (an embed for an image) and a short summary of what the original covers, so the index, the dashboard and search find it. The summary is a pointer, not a copy: the original stays the source, and facts taken from it cite the companion.
 
 ### Images
 
-Image files are kept only when the user gives them: an image pasted into the conversation or dropped into `inbox/`. Diagrams seen on Confluence pages or elsewhere are described in words, not saved. A kept image goes to `sources/files/` as `YYYY-MM-DD-slug.<ext>`, copied with a shell command (never re-created), next to its `.md` companion, which embeds it and describes in words everything it shows:
+Image files are kept only when the user gives them: an image pasted into the conversation or dropped into `inbox/`. Diagrams seen on Confluence pages or elsewhere are described in words, not saved.
 
-```markdown
-![Checkout sequence](2026-12-01-checkout-sequence.png)
-The app calls checkout-api, which writes the order, publishes payment.requested to Kafka, ...
-```
+### Links
+
+A link the user gives (on its own or inside a note) is kept as written and not opened while ingesting. On KB pages it goes where it belongs as a fact line, `- [<what it is>](<url>) (src: [[...]])`, with what the user said about it. `/kb-ask` opens it when a question needs what it holds: Confluence, Jira and other sign-in pages in Chrome (claude-in-chrome), public pages with a web fetch.
 
 ## KB pages
 
@@ -78,7 +121,7 @@ File names are kebab-case and unique across all of `kb/` and `sources/`, so `[[n
 
 ```yaml
 ---
-type: context | domain | system | person | process | decision | issue
+type: context | domain | system | person | process | decision | issue | <extra aspect folder>
 summary: One line that says what this page covers; copied into index.md
 updated: 2026-12-01
 status: open | resolved          # issue pages only
@@ -145,7 +188,7 @@ Redraw only diagram kinds Mermaid expresses well (flowchart, sequence, state, cl
 - [x] Read the release runbook (src: [[2026-11-28-notes]], page: [[release-process]], done: 2026-12-02)
 ```
 
-`page` and `due` are optional. An action comes only from the user's own words (a reminder, a question to ask someone, a task given to the user in a meeting); never invent actions. When a later source says an action is done, tick it and add `done:` with that date.
+`page` and `due` are optional. The user can also tick an action on the dashboard, which writes the same `[x]` and `done:` into the line. An action comes only from the user's own words (a reminder, a question to ask someone, a task given to the user in a meeting); never invent actions. When a later source says an action is done, tick it and add `done:` with that date.
 
 ## Briefs
 
@@ -155,7 +198,7 @@ Redraw only diagram kinds Mermaid expresses well (flowchart, sequence, state, cl
 
 The user's words are never changed in meaning. This holds everywhere content is written:
 
-- **Copies** (inbox captures, source files): verbatim. Same words, numbers, names, order, line breaks, typos and language. No fixing, rewording, summarizing, translating, merging or dropping, not even small talk.
+- **Copies** (inbox captures, source files): verbatim, or the original file kept byte for byte. Same words, numbers, names, order, line breaks, typos and language. No fixing, rewording, summarizing, translating, merging or dropping, not even small talk.
 - **Facts** in `kb/`: may be reworded only so they read on their own (a pronoun replaced by the name it refers to, a fragment made a sentence). They keep every number, name, date and qualifier ("có thể", "tạm thời", "khoảng", "chưa duyệt") and who said it when the source says. Never add anything the source does not say; never turn an opinion, plan or proposal into a settled fact. When a reference cannot be resolved with certainty, keep the original wording and ask.
 - **Nothing is dropped silently.** Whatever ingest does not place in `kb/` is listed in its report.
 
